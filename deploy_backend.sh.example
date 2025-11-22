@@ -1,0 +1,59 @@
+#!/bin/bash
+set -e
+
+# Configuration - REPLACE THESE WITH YOUR VALUES
+PROJECT_ID="your-gcp-project-id"
+REGION="us-central1"
+SERVICE_NAME="epstein-files-backend"
+IMAGE_NAME="us-central1-docker.pkg.dev/${PROJECT_ID}/epstein-files/backend"
+TAG="latest"
+
+# Load environment variables from backend/.env
+if [ ! -f "backend/.env" ]; then
+    echo "Error: backend/.env file not found!"
+    exit 1
+fi
+
+# Read env vars
+source backend/.env
+
+echo "Building Docker image..."
+cd backend
+docker build --platform linux/amd64 -t ${IMAGE_NAME}:${TAG} .
+cd ..
+
+echo "Pushing to Artifact Registry..."
+docker push ${IMAGE_NAME}:${TAG}
+
+echo "Deploying to Cloud Run..."
+gcloud run deploy ${SERVICE_NAME} \
+    --image ${IMAGE_NAME}:${TAG} \
+    --platform managed \
+    --region ${REGION} \
+    --project ${PROJECT_ID} \
+    --allow-unauthenticated \
+    --port 8080 \
+    --memory 2Gi \
+    --cpu 1 \
+    --min-instances 0 \
+    --max-instances 10 \
+    --set-env-vars "ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}" \
+    --set-env-vars "OPENAI_API_KEY=${OPENAI_API_KEY}" \
+    --set-env-vars "OPENROUTER_API_KEY=${OPENROUTER_API_KEY}" \
+    --set-env-vars "QDRANT_URL=${QDRANT_URL}" \
+    --set-env-vars "QDRANT_COLLECTION=${QDRANT_COLLECTION}" \
+    --set-env-vars "GCP_BUCKET_NAME=${GCP_BUCKET_NAME}" \
+    --set-env-vars "EMBEDDING_MODEL=${EMBEDDING_MODEL}" \
+    --set-env-vars "BASE_DIR="
+
+echo ""
+echo "Deployment complete!"
+echo ""
+echo "Getting service URL..."
+SERVICE_URL=$(gcloud run services describe ${SERVICE_NAME} --region ${REGION} --project ${PROJECT_ID} --format 'value(status.url)')
+echo ""
+echo "Backend URL: ${SERVICE_URL}"
+echo ""
+echo "Test the API:"
+echo "  Health: ${SERVICE_URL}/health"
+echo "  Docs:   ${SERVICE_URL}/docs"

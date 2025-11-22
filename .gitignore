@@ -1,0 +1,74 @@
+# Deployment Scripts (contain project-specific secrets/info)
+deploy_backend.sh
+deploy_frontend.sh
+.deploy/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/venv/
+backend/env/
+backend/.venv/
+*.egg-info/
+dist/
+build/
+
+# Node.js
+node_modules/
+.npm
+.pnp
+.pnp.js
+
+# Next.js
+frontend/.next/
+frontend/out/
+frontend/build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+backend/backend.log
+frontend/frontend.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# GCP Credentials
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!components.json
+!eslint.config.mjs
+!next.config.ts
+!postcss.config.mjs
+gcp-key.json
+service-account-key.json
+credentials.json
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Misc
+.cache/
+.temp/
+tmp/

@@ -1,0 +1,24 @@
+# FastAPI
+fastapi==0.121.3
+uvicorn[standard]==0.32.1
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# Anthropic
+anthropic==0.74.1
+
+# Qdrant
+qdrant-client==1.16.0
+
+# Embeddings
+fastembed==0.4.2
+openai==1.64.0
+
+# HTTP
+httpx==0.28.1
+
+# Environment
+python-dotenv==1.0.1
+
+# Utilities
+tenacity==9.0.0
